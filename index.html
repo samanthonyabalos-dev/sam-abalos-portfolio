@@ -182,34 +182,39 @@ body{font-family:Arial,Helvetica,sans-serif;line-height:1.5}.shell{max-width:132
 @media(prefers-reduced-motion:reduce){#work article.complete-video-card{transition:none}#work article.complete-video-card:hover{transform:none}}
 </style>
 <style id="portfolio-motion-style">
-:root{--motion-ease:cubic-bezier(.22,.8,.24,1);--motion-out:cubic-bezier(.4,0,.7,.2)}
-.preview-modal.is-opening .preview-shade{animation:overlay-in .32s ease-out both}
-.preview-modal.is-opening .preview-panel{animation:panel-in .42s var(--motion-ease) both;transform-origin:center center}
+:root{--motion-ease:cubic-bezier(.19,1,.22,1)}
+/* One compositor-friendly transition, without animating blur or layout. */
+.preview-modal .preview-shade{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(9,11,8,.84);will-change:opacity}
+.preview-modal .preview-panel{transform-origin:center;backface-visibility:hidden}
+.preview-modal.is-opening .preview-panel,.preview-modal.is-closing .preview-panel{will-change:transform,opacity}
 .preview-modal.is-closing{pointer-events:none}
-.preview-modal.is-closing .preview-shade{animation:overlay-out .24s ease-in both}
-.preview-modal.is-closing .preview-panel{animation:panel-out .24s var(--motion-out) both}
-@keyframes overlay-in{from{opacity:0}to{opacity:1}}
-@keyframes overlay-out{from{opacity:1}to{opacity:0}}
-@keyframes panel-in{from{opacity:0;transform:translateY(24px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes panel-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(14px) scale(.98)}}
-.preview-modal .preview-header,.preview-modal .preview-bottom{transition:background .25s,color .25s}
 .preview-close{transition:background .2s,transform .25s var(--motion-ease)}
-.preview-close:active{transform:scale(.9)}
-.preview-close:hover{background:var(--depth-edge)}
-.preview-content .embedded-player,.preview-content .resume-frame{animation:media-in .28s ease-out both}
-@keyframes media-in{from{opacity:0}to{opacity:1}}
-#work article.complete-video-card{transition:transform .36s var(--motion-ease),box-shadow .36s var(--motion-ease),background .25s,border-color .25s}
-#work .complete-video-card .art-media{transition:box-shadow .3s,filter .3s}
-#work .complete-video-card .work-thumbnail{transition:transform .65s var(--motion-ease)}
-#work .complete-video-card .work-play{transition:transform .35s var(--motion-ease),background .25s,box-shadow .25s}
-#work .complete-video-card .art-media:active .work-play{transform:scale(.9)}
-#work .complete-video-card .view{transition:color .2s}
-#work .complete-video-card .view .ui-icon{transition:transform .25s var(--motion-ease)}
-#work .complete-video-card .view:hover .ui-icon{transform:translate(2px,-2px)}
-.work-group.filter-enter .complete-video-card{animation:card-in .44s var(--motion-ease) both;animation-delay:calc(var(--card-order,0) * 38ms)}
-@keyframes card-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
-@media(max-width:700px){@keyframes panel-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}}
-@media(prefers-reduced-motion:reduce){.preview-modal.is-opening .preview-panel,.preview-modal.is-opening .preview-shade,.preview-modal.is-closing .preview-panel,.preview-modal.is-closing .preview-shade,.preview-content .embedded-player,.preview-content .resume-frame,.work-group.filter-enter .complete-video-card{animation:none!important}#work article.complete-video-card,#work .complete-video-card .work-thumbnail,#work .complete-video-card .work-play,.preview-close{transition:none}}
+.preview-close:active{transform:scale(.92)}
+/* Reserve exactly the same viewport for the poster and embedded player. */
+.preview-content[data-mode="video"]{padding:8px;overflow:hidden}
+.preview-content[data-mode="video"] .player-stage[data-host="drive"],
+.preview-content[data-mode="video"] .player-stage.is-playing[data-host="drive"]{display:block;position:relative;flex:0 0 auto;width:100%;max-width:100%;height:clamp(220px,65dvh,640px);aspect-ratio:auto;overflow:hidden;background:#000}
+.preview-content[data-mode="video"] .player-stage[data-host="youtube"].landscape,
+.preview-content[data-mode="video"] .player-stage.is-playing[data-host="youtube"].landscape{display:block;position:relative;flex:0 0 auto;width:min(100%,calc(clamp(180px,63dvh,540px) * 1.77778));height:auto;aspect-ratio:16/9;min-height:0;overflow:hidden;background:#000}
+.preview-content[data-mode="video"] .player-stage[data-host="youtube"].portrait,
+.preview-content[data-mode="video"] .player-stage.is-playing[data-host="youtube"].portrait{display:block;position:relative;flex:0 0 auto;width:min(100%,520px);height:clamp(220px,65dvh,600px);aspect-ratio:auto;overflow:hidden;background:#000}
+.preview-content .player-poster{position:absolute;inset:0;z-index:3;background:#000;object-fit:contain;opacity:1;transition:opacity .28s ease;pointer-events:none}
+.preview-content .player-poster.is-fading{opacity:0}
+.preview-content .player-stage .play-here{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;transition:opacity .18s ease,background .2s}
+.preview-content .player-stage .play-here.is-loading{opacity:0;pointer-events:none}
+.preview-content .embedded-player{position:absolute;inset:0;z-index:1;border:0;animation:none}
+.preview-content .resume-frame{animation:none}
+.preview-content .media-loading{position:absolute;left:50%;top:50%;width:30px;height:30px;z-index:5;border-radius:50%;border:2px solid #ffffff45;border-top-color:#fff;animation:media-spin .9s linear infinite;pointer-events:none}
+@keyframes media-spin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+#work article.complete-video-card{transition:transform .4s var(--motion-ease),box-shadow .4s var(--motion-ease),background .25s,border-color .25s}
+#work .complete-video-card .work-thumbnail{transition:transform .6s var(--motion-ease)}
+#work .complete-video-card .work-play{transition:transform .35s var(--motion-ease),background .25s}
+#work .complete-video-card .art-media:active .work-play{transform:scale(.92)}
+.work-group.filter-enter .complete-video-card{animation:card-in .42s var(--motion-ease) both;animation-delay:calc(var(--card-order,0) * 32ms)}
+@keyframes card-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media(max-width:700px){.preview-content[data-mode="video"]{padding:0}.preview-content[data-mode="video"] .player-stage[data-host="drive"],.preview-content[data-mode="video"] .player-stage.is-playing[data-host="drive"]{height:clamp(210px,60dvh,520px);border-radius:0}.preview-content[data-mode="video"] .player-stage[data-host="youtube"].landscape,.preview-content[data-mode="video"] .player-stage.is-playing[data-host="youtube"].landscape{width:100%;height:auto;aspect-ratio:16/9}.preview-content[data-mode="video"] .player-stage[data-host="youtube"].portrait,.preview-content[data-mode="video"] .player-stage.is-playing[data-host="youtube"].portrait{height:clamp(210px,60dvh,520px)}}
+@media(max-height:450px) and (orientation:landscape){.preview-content[data-mode="video"] .player-stage[data-host="drive"],.preview-content[data-mode="video"] .player-stage.is-playing[data-host="drive"]{height:clamp(120px,55dvh,280px)}}
+@media(prefers-reduced-motion:reduce){.preview-content .player-poster,.preview-content .player-stage .play-here,#work article.complete-video-card,#work .complete-video-card .work-thumbnail,#work .complete-video-card .work-play{transition:none}.work-group.filter-enter .complete-video-card{animation:none}.media-loading{animation:none!important}}
 </style>
 </head>
 <body>
@@ -328,6 +333,10 @@ const valid=new Set(['all','ugc','youtube']);
 let previousFocus=null;
 let modalTimer=0;
 let panelMotion=null;
+let shadeMotion=null;
+let modalCycle=0;
+let mediaTimer=0;
+const shade=modal.querySelector('.preview-shade');
 const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const panel=modal.querySelector('.preview-panel');
 
@@ -376,20 +385,41 @@ document.querySelectorAll('[data-copy-filter]').forEach(b=>b.addEventListener('c
 }));
 
 const make=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
+function cancelModalMotion(){
+  clearTimeout(modalTimer);
+  if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  if(shadeMotion){shadeMotion.cancel();shadeMotion=null;}
+}
+function sourceTransform(){
+  const src=previousFocus?.getBoundingClientRect(),dst=panel.getBoundingClientRect();
+  if(!src||!dst.width||!dst.height||!src.width||!src.height||src.bottom<0||src.top>window.innerHeight)return 'translate3d(0,16px,0) scale(.96)';
+  const scale=Math.max(.42,Math.min(.93,src.width/dst.width,src.height/dst.height));
+  const dx=(src.left+src.width/2)-(dst.left+dst.width/2),dy=(src.top+src.height/2)-(dst.top+dst.height/2);
+  return 'translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
+}
 function showPreview(){
-  clearTimeout(modalTimer);if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  const cycle=++modalCycle;cancelModalMotion();clearTimeout(mediaTimer);
   modal.classList.remove('is-closing','is-opening');
   modal.hidden=false;document.body.classList.add('preview-open');
-  if(!reducedMotion()){modal.classList.add('is-opening');modalTimer=setTimeout(()=>modal.classList.remove('is-opening'),440);}
   closeButton.focus({preventScroll:true});
+  if(reducedMotion()||typeof panel.animate!=='function')return;
+  modal.classList.add('is-opening');
+  const from=sourceTransform();
+  panelMotion=panel.animate([{transform:from,opacity:.35},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],{duration:480,easing:'cubic-bezier(.19,1,.22,1)',fill:'both'});
+  shadeMotion=shade.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out',fill:'both'});
+  modalTimer=setTimeout(()=>{if(cycle!==modalCycle)return;cancelModalMotion();modal.classList.remove('is-opening');},490);
 }
 function closePreview(){
   if(modal.hidden||modal.classList.contains('is-closing'))return;
-  clearTimeout(modalTimer);if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  const currentTransform=getComputedStyle(panel).transform,currentOpacity=getComputedStyle(panel).opacity,shadeOpacity=getComputedStyle(shade).opacity;
+  const cycle=++modalCycle;cancelModalMotion();clearTimeout(mediaTimer);
   modal.classList.remove('is-opening');
-  const finish=()=>{stopPlayerSizing();modal.hidden=true;modal.classList.remove('resume-mode','is-closing');content.replaceChildren();document.body.classList.remove('preview-open');if(previousFocus){previousFocus.focus({preventScroll:true});previousFocus=null;}};
-  if(reducedMotion()){finish();return;}
-  modal.classList.add('is-closing');modalTimer=setTimeout(finish,245);
+  const finish=()=>{if(cycle!==modalCycle)return;cancelModalMotion();stopPlayerSizing();modal.hidden=true;modal.classList.remove('resume-mode','is-closing');content.replaceChildren();document.body.classList.remove('preview-open');if(previousFocus){previousFocus.focus({preventScroll:true});previousFocus=null;}};
+  if(reducedMotion()||typeof panel.animate!=='function'){finish();return;}
+  modal.classList.add('is-closing');
+  panelMotion=panel.animate([{transform:currentTransform,opacity:currentOpacity},{transform:sourceTransform(),opacity:0}],{duration:360,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+  shadeMotion=shade.animate([{opacity:shadeOpacity},{opacity:0}],{duration:330,easing:'ease-in-out',fill:'both'});
+  modalTimer=setTimeout(finish,370);
 }
 function loadPlayer(stage,source,kind){
   if(kind==='youtube'&&location.protocol==='file:'){
@@ -397,21 +427,18 @@ function loadPlayer(stage,source,kind){
     note.append(make('p',null,'Open this video on YouTube while viewing the downloaded file.'));
     const a=make('a','player-open');a.innerHTML="Watch on YouTube <svg class=\"ui-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 18 18 6M8 6h10v10\"/></svg>";a.href=original.href;a.target='_blank';a.rel='noopener noreferrer';note.append(a);stage.replaceChildren(note);return;
   }
-  const frame=make('iframe','embedded-player');frame.src=source;
+  const frame=make('iframe','embedded-player');
   frame.title=title.textContent+' player';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.setAttribute('allowfullscreen','');frame.referrerPolicy='strict-origin-when-cross-origin';
-  const animate=!reducedMotion()&&typeof panel.animate==='function';
-  const before=animate?panel.getBoundingClientRect():null;
-  if(panelMotion){panelMotion.cancel();panelMotion=null;}
-  if(animate){clearTimeout(modalTimer);modal.classList.remove('is-opening');}
-  stage.classList.add('is-playing');stage.replaceChildren(frame);if(kind==='drive')fitDrivePlayer(stage,frame);
-  if(animate){const after=panel.getBoundingClientRect();if(before&&after.width&&after.height){
-    const dx=(before.left+before.width/2)-(after.left+after.width/2),dy=(before.top+before.height/2)-(after.top+after.height/2);
-    const sx=before.width/after.width,sy=before.height/after.height;
-    if(Math.abs(sx-1)>.03||Math.abs(sy-1)>.03||Math.abs(dx)>2||Math.abs(dy)>2){
-      panelMotion=panel.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transform:'translate(0,0) scale(1,1)'}],{duration:340,easing:'cubic-bezier(.22,.8,.24,1)'});
-    }
-  }}
+  const poster=stage.querySelector('.player-poster'),play=stage.querySelector('.play-here');
+  const spinner=make('span','media-loading');spinner.setAttribute('role','status');spinner.setAttribute('aria-label','Loading video');
+  if(play){play.classList.add('is-loading');play.disabled=true;}
+  stage.classList.add('is-playing');stage.append(spinner);
+  let revealed=false;
+  const reveal=()=>{if(revealed||!stage.isConnected)return;revealed=true;clearTimeout(mediaTimer);spinner.remove();play?.remove();if(poster){poster.classList.add('is-fading');setTimeout(()=>poster.remove(),reducedMotion()?0:300);}};
+  frame.addEventListener('load',reveal,{once:true});frame.src=source;stage.append(frame);
+  if(kind==='drive')fitDrivePlayer(stage,frame);
+  mediaTimer=setTimeout(reveal,6500);
 }
 function openPreview(btn){
   stopPlayerSizing();previousFocus=btn;
