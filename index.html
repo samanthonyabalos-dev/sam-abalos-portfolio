@@ -118,6 +118,29 @@ body{font-family:Arial,Helvetica,sans-serif;line-height:1.5}.shell{max-width:132
 @media(hover:hover) and (pointer:fine){.project:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 var(--depth-glint),0 4px 0 var(--depth-edge),0 20px 36px -14px var(--depth-shadow)}.btn:hover,.navhire:hover,.theme-toggle:hover{transform:translateY(-2px)}}
 @media(max-width:700px){.hero-visual:after{right:0;top:-5%;width:22%}.hero-visual:before{inset:7% 5% 12% 9%;transform:rotate(5deg)}.stat:first-child{padding-left:10px}.stat:last-child{padding-right:10px}.project{padding:5px 5px 9px}.project-body{padding-inline:2px}.contact{padding-inline:16px}.services{padding-inline:14px}.film-frame{transform:rotateY(-2deg) rotateX(1deg)}}
 @media(prefers-reduced-motion:reduce){.project,.btn,.navhire,.theme-toggle{transition:none}.project:hover,.btn:hover,.navhire:hover,.theme-toggle:hover{transform:none}}
+
+/* Visible dimensional art direction — solid layered edges, not just soft shadows */
+:root{--depth-face:#fffefa;--depth-edge:#b8bdb0;--depth-shadow:rgba(36,43,22,.24);--depth-soft:rgba(36,43,22,.12);--depth-glint:#fff;--depth-shape:#b5c29b;--depth-side:#8f9d77;--depth-rim:#d1d6c7}
+:root[data-theme="dark"]{--depth-face:#262a22;--depth-edge:#454e3c;--depth-shadow:rgba(0,0,0,.65);--depth-soft:rgba(0,0,0,.34);--depth-glint:rgba(216,231,182,.23);--depth-shape:#64764a;--depth-side:#39482d;--depth-rim:#5a664b}
+.hero{padding-bottom:86px}.hero-visual{margin:8px 19px 12px 0}
+.hero-visual:before{inset:0 0 15% 3%;transform:translate(19px,16px) rotate(7deg);background:var(--depth-shape);border:1px solid var(--depth-rim);border-radius:12px;box-shadow:6px 7px 0 var(--depth-side),0 24px 32px var(--depth-shadow)}
+.hero-visual:after{right:-7%;top:-11%;width:32%;background:radial-gradient(circle at 28% 23%,var(--depth-glint),transparent 50%),var(--depth-shape);box-shadow:inset -9px -12px 18px var(--depth-soft),inset 2px 2px 2px var(--depth-glint),5px 8px 0 var(--depth-side),0 18px 24px var(--depth-shadow)}
+.film-frame{background:var(--depth-face);border:1px solid var(--depth-rim);box-shadow:inset 0 2px 0 var(--depth-glint),5px 6px 0 var(--depth-edge),10px 12px 0 var(--depth-side),16px 25px 28px -9px var(--depth-shadow);transform:rotateY(-5deg) rotateX(3deg)}
+.timeline{margin-top:0;background:var(--depth-face);border:1px solid var(--depth-rim);box-shadow:inset 0 2px 0 var(--depth-glint),4px 5px 0 var(--depth-edge),8px 10px 0 var(--depth-side),12px 20px 28px -8px var(--depth-shadow);transform:rotate(4deg) translateY(-7px)}
+.btn,.navhire,.theme-toggle{border-radius:5px;box-shadow:inset 0 1px 0 var(--depth-glint),0 4px 0 var(--depth-edge),0 8px 14px var(--depth-soft)}
+.btn-primary,.btn-light{box-shadow:inset 0 1px 0 var(--depth-glint),0 5px 0 var(--depth-side),0 12px 20px var(--depth-shadow)}
+.stats{border-color:var(--depth-rim);box-shadow:inset 0 1px 0 var(--depth-glint),0 5px 0 var(--depth-edge),0 9px 0 var(--depth-side),0 20px 34px -12px var(--depth-shadow);margin-bottom:18px}
+.statfoot{margin-top:12px}
+.projects{gap:34px 22px}.project{border-color:var(--depth-rim);padding:8px 8px 13px;background:var(--depth-face);border-radius:9px;box-shadow:inset 0 1px 0 var(--depth-glint),3px 4px 0 var(--depth-edge),6px 8px 0 var(--depth-side),8px 17px 25px -10px var(--depth-shadow)}
+.project:hover{box-shadow:inset 0 1px 0 var(--depth-glint),3px 4px 0 var(--depth-edge),6px 8px 0 var(--depth-side),8px 17px 25px -10px var(--depth-shadow)}
+.work-play{box-shadow:inset 0 2px 0 #fff,0 4px 0 #bac2a8,0 9px 20px #0008}
+.services,.contact{border-color:var(--depth-rim);box-shadow:inset 0 1px 0 var(--depth-glint),4px 5px 0 var(--depth-edge),8px 10px 0 var(--depth-side),12px 20px 30px -12px var(--depth-shadow)}
+.contact:before{top:-30px;right:4%;width:110px;height:110px;background:radial-gradient(circle at 30% 20%,var(--depth-glint),transparent 55%),var(--depth-shape);box-shadow:inset -8px -8px 14px var(--depth-soft),5px 7px 0 var(--depth-side),0 12px 24px var(--depth-shadow)}
+.contact:after{right:20%;bottom:-62px;opacity:1;transform:rotate(-26deg);box-shadow:6px 8px 0 var(--depth-side),0 12px 24px var(--depth-shadow)}
+.contact-actions,.contact h2{position:relative;z-index:2}.contact-actions .btn-outline,.contact-actions .btn-darkoutline{background:var(--depth-face)}
+@media(hover:hover) and (pointer:fine){.project:hover{transform:translate(-2px,-6px);box-shadow:inset 0 1px 0 var(--depth-glint),4px 6px 0 var(--depth-edge),8px 13px 0 var(--depth-side),10px 25px 34px -11px var(--depth-shadow)}}
+@media(max-width:700px){.hero{padding-bottom:56px}.hero-visual{margin:8px 15px 13px 5px}.hero-visual:before{transform:translate(10px,12px) rotate(6deg)}.hero-visual:after{right:-3%;top:-8%;width:28%}.film-frame{box-shadow:inset 0 1px 0 var(--depth-glint),3px 4px 0 var(--depth-edge),6px 8px 0 var(--depth-side),9px 17px 24px -7px var(--depth-shadow)}.timeline{box-shadow:inset 0 1px 0 var(--depth-glint),3px 4px 0 var(--depth-edge),6px 8px 0 var(--depth-side),9px 17px 22px -6px var(--depth-shadow)}.projects{gap:27px 14px;margin-right:5px}.project{padding:5px 5px 10px;box-shadow:inset 0 1px 0 var(--depth-glint),2px 3px 0 var(--depth-edge),4px 6px 0 var(--depth-side),6px 12px 17px -7px var(--depth-shadow)}.contact:before{width:85px;height:85px;right:1%;top:-30px}.contact:after{width:110px;height:110px;right:12%;bottom:-60px}.stats{margin-inline:0 4px}.services,.contact{margin-right:6px}}
+@media(prefers-reduced-motion:reduce){.project:hover{transform:none}}
 </style>
 <meta content="strict-origin-when-cross-origin" name="referrer"/></head>
 <body>
