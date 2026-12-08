@@ -29,6 +29,32 @@ jobs:
         with:
           enablement: true
 
+      - name: Cache hero thumbnail with the site
+        shell: bash
+        run: |
+          mkdir -p assets
+          curl -fLsS --retry 2 --connect-timeout 8 --max-time 25 -A 'Mozilla/5.0' 'https://drive.google.com/thumbnail?id=1oaXCk1OIKfmnCcI4EFShe88hdY1c6hdQ&sz=w640' -o assets/hero-ugc.tmp || true
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('assets/hero-ugc.tmp')
+          if p.exists():
+              data = p.read_bytes()
+              ext = 'jpg' if data.startswith(b'\xff\xd8\xff') else 'png' if data.startswith(b'\x89PNG\r\n\x1a\n') else 'webp' if data[:4] == b'RIFF' and data[8:12] == b'WEBP' else None
+              if ext and len(data) > 500:
+                  target = Path('assets/hero-ugc.' + ext)
+                  p.rename(target)
+                  html = Path('index.html')
+                  old = '<div class="film-shot shot-0"><img src="https://drive.google.com/thumbnail?id=1oaXCk1OIKfmnCcI4EFShe88hdY1c6hdQ&amp;sz=w1000"'
+                  new = '<div class="film-shot shot-0"><img src="' + target.as_posix() + '"'
+                  html.write_text(html.read_text().replace(old, new, 1))
+                  print('Hero thumbnail bundled:', target, len(data), 'bytes')
+              else:
+                  p.unlink()
+                  print('Remote thumbnail unavailable; retain original URL and designed fallback.')
+          else:
+              print('Remote thumbnail unavailable; retain original URL and designed fallback.')
+          PY
+
       - name: Upload website files
         uses: actions/upload-pages-artifact@v4
         with:
