@@ -181,6 +181,36 @@ body{font-family:Arial,Helvetica,sans-serif;line-height:1.5}.shell{max-width:132
 @media(max-width:700px){#work .projects{gap:24px 12px;padding:5px 2px 14px}#work article.complete-video-card{padding:8px 8px 0;border-radius:19px;box-shadow:0 5px 0 var(--whole-base),0 12px 20px -5px var(--whole-shadow)}#work .complete-video-card .art-media{border-radius:12px}#work .complete-video-card .project-body{padding-top:12px;min-height:100px;gap:10px}#work .complete-video-card .project-title{font-size:13px;padding:0 2px}#work .complete-video-card .project-meta{padding:9px 8px;margin:0 -8px;gap:5px;min-height:44px;border-radius:0 0 17px 17px}#work .complete-video-card .tag,#work .complete-video-card .view{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#work article.complete-video-card{transition:none}#work article.complete-video-card:hover{transform:none}}
 </style>
+<style id="portfolio-motion-style">
+:root{--motion-ease:cubic-bezier(.22,.8,.24,1);--motion-out:cubic-bezier(.4,0,.7,.2)}
+.preview-modal.is-opening .preview-shade{animation:overlay-in .32s ease-out both}
+.preview-modal.is-opening .preview-panel{animation:panel-in .42s var(--motion-ease) both;transform-origin:center center}
+.preview-modal.is-closing{pointer-events:none}
+.preview-modal.is-closing .preview-shade{animation:overlay-out .24s ease-in both}
+.preview-modal.is-closing .preview-panel{animation:panel-out .24s var(--motion-out) both}
+@keyframes overlay-in{from{opacity:0}to{opacity:1}}
+@keyframes overlay-out{from{opacity:1}to{opacity:0}}
+@keyframes panel-in{from{opacity:0;transform:translateY(24px) scale(.965)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes panel-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(14px) scale(.98)}}
+.preview-modal .preview-header,.preview-modal .preview-bottom{transition:background .25s,color .25s}
+.preview-close{transition:background .2s,transform .25s var(--motion-ease)}
+.preview-close:active{transform:scale(.9)}
+.preview-close:hover{background:var(--depth-edge)}
+.preview-content .embedded-player,.preview-content .resume-frame{animation:media-in .28s ease-out both}
+@keyframes media-in{from{opacity:0}to{opacity:1}}
+#work article.complete-video-card{transition:transform .36s var(--motion-ease),box-shadow .36s var(--motion-ease),background .25s,border-color .25s}
+#work .complete-video-card .art-media{transition:box-shadow .3s,filter .3s}
+#work .complete-video-card .work-thumbnail{transition:transform .65s var(--motion-ease)}
+#work .complete-video-card .work-play{transition:transform .35s var(--motion-ease),background .25s,box-shadow .25s}
+#work .complete-video-card .art-media:active .work-play{transform:scale(.9)}
+#work .complete-video-card .view{transition:color .2s}
+#work .complete-video-card .view .ui-icon{transition:transform .25s var(--motion-ease)}
+#work .complete-video-card .view:hover .ui-icon{transform:translate(2px,-2px)}
+.work-group.filter-enter .complete-video-card{animation:card-in .44s var(--motion-ease) both;animation-delay:calc(var(--card-order,0) * 38ms)}
+@keyframes card-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(max-width:700px){@keyframes panel-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}}
+@media(prefers-reduced-motion:reduce){.preview-modal.is-opening .preview-panel,.preview-modal.is-opening .preview-shade,.preview-modal.is-closing .preview-panel,.preview-modal.is-closing .preview-shade,.preview-content .embedded-player,.preview-content .resume-frame,.work-group.filter-enter .complete-video-card{animation:none!important}#work article.complete-video-card,#work .complete-video-card .work-thumbnail,#work .complete-video-card .work-play,.preview-close{transition:none}}
+</style>
 </head>
 <body>
 <header>
@@ -296,6 +326,11 @@ const title=document.querySelector('#preview-title');
 const closeButton=modal.querySelector('.preview-close');
 const valid=new Set(['all','ugc','youtube']);
 let previousFocus=null;
+let modalTimer=0;
+let panelMotion=null;
+const reducedMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const panel=modal.querySelector('.preview-panel');
+
 let playerObserver=null;
 let playerResize=null;
 function stopPlayerSizing(){if(playerObserver){playerObserver.disconnect();playerObserver=null;}if(playerResize){window.removeEventListener("resize",playerResize);window.visualViewport?.removeEventListener("resize",playerResize);playerResize=null;}}
@@ -309,7 +344,7 @@ function fromHash(){
 function setFilter(cat,{hash=false,scroll=false}={}){
   cat=valid.has(cat)?cat:'all';
   tabs.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.filter===cat)));
-  groups.forEach(g=>{g.hidden=cat!=='all'&&g.dataset.workGroup!==cat});
+  groups.forEach(g=>{const wasHidden=g.hidden;g.hidden=cat!=='all'&&g.dataset.workGroup!==cat;if(wasHidden&&!g.hidden&&!reducedMotion()){g.classList.remove('filter-enter');g.querySelectorAll('.complete-video-card').forEach((card,i)=>card.style.setProperty('--card-order',String(i)));void g.offsetWidth;g.classList.add('filter-enter');}else if(g.hidden){g.classList.remove('filter-enter');}});
   document.querySelector('#work-title').textContent=cat==='all'?'Selected work':({ugc:'UGC & short-form',youtube:'YouTube editing'})[cat];
   if(hash){
     try{history.replaceState(null,'',location.pathname+location.search+(cat==='all'?'#work':'#'+cat))}catch(e){}
@@ -341,10 +376,20 @@ document.querySelectorAll('[data-copy-filter]').forEach(b=>b.addEventListener('c
 }));
 
 const make=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
+function showPreview(){
+  clearTimeout(modalTimer);if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  modal.classList.remove('is-closing','is-opening');
+  modal.hidden=false;document.body.classList.add('preview-open');
+  if(!reducedMotion()){modal.classList.add('is-opening');modalTimer=setTimeout(()=>modal.classList.remove('is-opening'),440);}
+  closeButton.focus({preventScroll:true});
+}
 function closePreview(){
-  if(modal.hidden)return;
-  stopPlayerSizing();modal.hidden=true;modal.classList.remove('resume-mode');content.replaceChildren();document.body.classList.remove('preview-open');
-  if(previousFocus){previousFocus.focus();previousFocus=null}
+  if(modal.hidden||modal.classList.contains('is-closing'))return;
+  clearTimeout(modalTimer);if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  modal.classList.remove('is-opening');
+  const finish=()=>{stopPlayerSizing();modal.hidden=true;modal.classList.remove('resume-mode','is-closing');content.replaceChildren();document.body.classList.remove('preview-open');if(previousFocus){previousFocus.focus({preventScroll:true});previousFocus=null;}};
+  if(reducedMotion()){finish();return;}
+  modal.classList.add('is-closing');modalTimer=setTimeout(finish,245);
 }
 function loadPlayer(stage,source,kind){
   if(kind==='youtube'&&location.protocol==='file:'){
@@ -355,7 +400,18 @@ function loadPlayer(stage,source,kind){
   const frame=make('iframe','embedded-player');frame.src=source;
   frame.title=title.textContent+' player';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.setAttribute('allowfullscreen','');frame.referrerPolicy='strict-origin-when-cross-origin';
+  const animate=!reducedMotion()&&typeof panel.animate==='function';
+  const before=animate?panel.getBoundingClientRect():null;
+  if(panelMotion){panelMotion.cancel();panelMotion=null;}
+  if(animate){clearTimeout(modalTimer);modal.classList.remove('is-opening');}
   stage.classList.add('is-playing');stage.replaceChildren(frame);if(kind==='drive')fitDrivePlayer(stage,frame);
+  if(animate){const after=panel.getBoundingClientRect();if(before&&after.width&&after.height){
+    const dx=(before.left+before.width/2)-(after.left+after.width/2),dy=(before.top+before.height/2)-(after.top+after.height/2);
+    const sx=before.width/after.width,sy=before.height/after.height;
+    if(Math.abs(sx-1)>.03||Math.abs(sy-1)>.03||Math.abs(dx)>2||Math.abs(dy)>2){
+      panelMotion=panel.animate([{transform:'translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')'},{transform:'translate(0,0) scale(1,1)'}],{duration:340,easing:'cubic-bezier(.22,.8,.24,1)'});
+    }
+  }}
 }
 function openPreview(btn){
   stopPlayerSizing();previousFocus=btn;
@@ -375,7 +431,7 @@ function openPreview(btn){
     play.addEventListener('click',()=>loadPlayer(stage,btn.dataset.videoPreview,kind),{once:true});stage.append(play);content.append(stage);
     help.textContent=kind==='youtube'?'Some YouTube videos restrict embedding. Use Open original if playback fails.':'If device controls are clipped, open the full player.';
   }
-  modal.hidden=false;document.body.classList.add('preview-open');closeButton.focus();
+  showPreview();
 }
 function openResume(btn){
   stopPlayerSizing();previousFocus=btn;content.replaceChildren();
@@ -384,7 +440,7 @@ function openResume(btn){
   document.querySelector('#preview-original-label').textContent='Open original';
   help.textContent='Scroll to read the resume.';
   const frame=make('iframe','resume-frame');frame.src=btn.dataset.resumePreview;frame.title='Anthony Abalos resume';frame.referrerPolicy='strict-origin-when-cross-origin';frame.setAttribute('allowfullscreen','');content.append(frame);
-  modal.hidden=false;document.body.classList.add('preview-open');closeButton.focus();
+  showPreview();
 }
 document.querySelectorAll('[data-resume-preview]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();openResume(btn);}));
 document.querySelectorAll('[data-video-preview],[data-image-preview]').forEach(b=>b.addEventListener('click',()=>openPreview(b)));
