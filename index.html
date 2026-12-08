@@ -61,6 +61,17 @@ body{font-family:Arial,Helvetica,sans-serif;line-height:1.5}.shell{max-width:132
 .preview-content .image-viewer{display:block;margin:auto;max-width:100%;max-height:65dvh;object-fit:contain}
 @media(max-width:700px){.preview-modal{padding:max(6px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}.preview-panel{border-radius:6px}.preview-content{padding:4px}.preview-header{padding:9px 12px}.preview-bottom{padding:9px 12px;gap:6px}.preview-bottom>span{flex-basis:100%;font-size:10px}.preview-bottom a{margin:0}.player-stage.is-playing{height:clamp(180px,62dvh,560px)}.player-stage.is-playing[data-host="youtube"].landscape{width:100%;height:auto;min-height:200px}.player-stage.portrait:not(.is-playing){width:min(100%,calc(clamp(180px,56dvh,510px) * .5625))}}
 @media(max-height:450px) and (orientation:landscape){.preview-header,.preview-bottom{padding:6px 10px}.preview-content{padding:4px}.player-stage.is-playing{height:clamp(150px,62dvh,300px)}.preview-bottom>span{display:none}}
+
+/* Wide virtual player viewport: prevent narrow iOS embed controls from clipping. */
+.preview-modal{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.preview-panel{justify-self:center;align-self:center;width:min(960px,100%);max-height:100%}
+.preview-content{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;min-height:0;overflow:auto}
+.preview-content[data-mode="video"]{padding:8px}
+.player-stage.is-playing[data-host="drive"]{display:block;position:relative;flex:0 0 auto;width:100%;max-width:100%;height:clamp(220px,65dvh,640px);aspect-ratio:auto;overflow:hidden;background:#000}
+.player-stage.is-playing[data-host="drive"] .embedded-player{position:absolute;left:0;top:0;max-width:none;max-height:none;transform-origin:top left;border:0;display:block;background:#000}
+.preview-bottom a{padding:7px 10px;border:1px solid var(--line);border-radius:4px;font-weight:600}
+@media(max-width:700px){.preview-modal{padding:4px;}.preview-panel{width:100%;max-width:100%}.preview-content[data-mode="video"]{padding:0}.player-stage.is-playing[data-host="drive"]{height:clamp(210px,60dvh,520px);border-radius:0}.preview-bottom{padding:8px 12px}.preview-bottom>span{flex-basis:auto;flex:1 1 140px}.preview-bottom a{font-size:11px}}
+@media(max-height:450px) and (orientation:landscape){.player-stage.is-playing[data-host="drive"]{height:clamp(120px,55dvh,280px)}}
 </style>
 <meta content="strict-origin-when-cross-origin" name="referrer"/></head>
 <body>
@@ -145,7 +156,7 @@ body{font-family:Arial,Helvetica,sans-serif;line-height:1.5}.shell{max-width:132
 <div class="preview-content" id="preview-content"></div>
 <div class="preview-bottom">
 <span id="preview-help">Video playback depends on the original host and sharing settings.</span>
-<a href="#" id="preview-original" rel="noopener noreferrer" target="_blank">Open original <span aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
+<a href="#" id="preview-original" rel="noopener noreferrer" target="_blank">Open full player <span aria-hidden="true"><svg class="ui-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
 </div>
 </div>
 </div>
@@ -181,6 +192,11 @@ const title=document.querySelector('#preview-title');
 const closeButton=modal.querySelector('.preview-close');
 const valid=new Set(['all','ugc','youtube','creative']);
 let previousFocus=null;
+let playerObserver=null;
+let playerResize=null;
+function stopPlayerSizing(){if(playerObserver){playerObserver.disconnect();playerObserver=null;}if(playerResize){window.removeEventListener("resize",playerResize);window.visualViewport?.removeEventListener("resize",playerResize);playerResize=null;}}
+function fitDrivePlayer(stage,frame){stopPlayerSizing();const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const virtualWidth=Math.max(680,w);const scale=w/virtualWidth;frame.style.width=virtualWidth+"px";frame.style.height=Math.ceil(h/scale)+"px";frame.style.transform="scale("+scale+")";};playerResize=fit;if(typeof ResizeObserver!=="undefined"){playerObserver=new ResizeObserver(fit);playerObserver.observe(stage);}window.addEventListener("resize",fit);window.visualViewport?.addEventListener("resize",fit);fit();requestAnimationFrame(fit);}
+
 document.querySelector('#year').textContent=String(new Date().getFullYear());
 function fromHash(){
   const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();
@@ -224,7 +240,7 @@ document.querySelectorAll('[data-copy-filter]').forEach(b=>b.addEventListener('c
 const make=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
 function closePreview(){
   if(modal.hidden)return;
-  modal.hidden=true;content.replaceChildren();document.body.classList.remove('preview-open');
+  stopPlayerSizing();modal.hidden=true;content.replaceChildren();document.body.classList.remove('preview-open');
   if(previousFocus){previousFocus.focus();previousFocus=null}
 }
 function loadPlayer(stage,source,kind){
@@ -236,10 +252,10 @@ function loadPlayer(stage,source,kind){
   const frame=make('iframe','embedded-player');frame.src=source;
   frame.title=title.textContent+' player';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
   frame.setAttribute('allowfullscreen','');frame.referrerPolicy='strict-origin-when-cross-origin';
-  stage.classList.add('is-playing');stage.replaceChildren(frame);
+  stage.classList.add('is-playing');stage.replaceChildren(frame);if(kind==='drive')fitDrivePlayer(stage,frame);
 }
 function openPreview(btn){
-  previousFocus=btn;
+  stopPlayerSizing();previousFocus=btn;
   content.replaceChildren();original.href=btn.dataset.viewOriginal;
   const label=btn.closest('.project')?.querySelector('.project-title')?.textContent||btn.getAttribute('aria-label')||'Project preview';
   title.textContent=label;
@@ -254,7 +270,7 @@ function openPreview(btn){
     if(poster){const back=make('img','player-poster');back.src=poster.currentSrc||poster.src;back.alt='';back.referrerPolicy='no-referrer';back.onerror=()=>back.remove();stage.append(back)}
     const play=make('button','play-here');play.type='button';play.innerHTML="<svg class=\"ui-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"m9 5 11 7-11 7z\" fill=\"currentColor\" stroke=\"none\"/></svg><span>Play preview</span>";
     play.addEventListener('click',()=>loadPlayer(stage,btn.dataset.videoPreview,kind),{once:true});stage.append(play);content.append(stage);
-    help.textContent=kind==='youtube'?'Some YouTube videos restrict embedding. Use Open original if playback fails.':'Playback depends on the Google Drive file being shared for viewing.';
+    help.textContent=kind==='youtube'?'Some YouTube videos restrict embedding. Use Open original if playback fails.':'If device controls are clipped, open the full player.';
   }
   modal.hidden=false;document.body.classList.add('preview-open');closeButton.focus();
 }
